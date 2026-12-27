@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.DS_Store
+node_modules/
+result/
+my_result.xlsx
+my_cli_result.xlsx
+*.sqlite
+*.log.tmp

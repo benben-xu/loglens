@@ -1,0 +1,5 @@
+{"timestamp":"2026-12-25T16:03:00Z","remote_addr":"2001:db8::42","path":"/api/cart","status":503,"message":"application timed out"}
+{"timestamp":"2026-12-26T01:01:00Z","remote_addr":"192.0.2.34","path":"/api/cart","status":0,"message":"connection refused"}
+{"timestamp":"2026-12-26T01:01:01Z","remote_addr":"192.0.2.34","path":"/api/cart","status":0,"message":"请求超时"}
+{"timestamp":"2026-12-26T01:02:01Z","remote_addr":"192.0.2.34","path":"/api/cart","status":200,"message":"ok"}
+{"timestamp":"2026-12-26T01:03:01","status":500}

@@ -1,0 +1,28 @@
+{
+  "input_dir": "logs",
+  "file_patterns": [
+    "*.log",
+    "*.jsonl",
+    "*.log.gz"
+  ],
+  "timezone_offset_minutes": 480,
+  "json_fields": {
+    "time": "timestamp",
+    "ip": "remote_addr",
+    "path": "path",
+    "status": "status",
+    "message": "message"
+  },
+  "rules": {
+    "timeout_phrases": [
+      "timeout",
+      "timed out",
+      "deadline exceeded",
+      "请求超时"
+    ],
+    "refused_phrases": [
+      "connection refused",
+      "连接拒绝"
+    ]
+  }
+}

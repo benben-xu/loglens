@@ -1,2 +1,48 @@
-# loglens
-Offline Python log analysis and incident triage demo with synthetic data.
+# LogLens 日志故障观察 · 独立模块演示
+
+用途：用于展示 Nginx 访问日志、JSONL 业务日志的三类错误汇总能力，所有输入均为人工构造样例，不含客户数据。**不是线上整套交付，不声明真实业务日志准确率或 20GB/日吞吐。**
+
+## 快速使用
+Python 3.10+（实测云端 Linux Python 3.12），无需第三方库。
+
+```sh
+python3 loglens.py --config demo/config.json --date 2026-12-26 --out result
+```
+
+要求输出目录此前不存在，避免覆盖原文件。配置相对于配置文件解析。产出：
+
+- anomalies.csv：归一化时间、来源 IP 掩码、去查询字符串的路径、类别、原始行占位。
+- daily_summary.csv：按报告日期、错误类别、请求路径统计数量。
+- report.md：当日处理结果、异常及未解析数、告警。
+- aggregate.sqlite：在磁盘上统计，以限制高基数路径的内存占用；无需数据库服务器。
+
+默认省略原始日志行，只有明确授权的本地环境才可加 `--include-sensitive` 产生完整 IP/日志内容。即使默认模式，URL 路径仍可能含业务标识，不应直接对外发送。
+
+## 当前支持
+- 常用 Nginx combined access log（英文月份、显式时区）和带时区的平面 JSONL；JSON 字段可在 config.json 配置。
+- 一行异常可多分类：HTTP 5xx、超时（504 或配置消息短语）、连接拒绝（消息短语）。
+- 逐行处理、压缩轮转 `.gz`、同 inode 去重，读取前后比对文件快照元数据；读取异常或快照变动返回非零并标明可能不完整。
+- 跳过非法行、过长行、非 UTF-8、其他日期；错误统计不冒充根因结论。输出 CSV 避免公式执行。
+
+## 自动测试
+
+`python3 -m unittest -v`
+
+## 计划任务示例（未实际安装）
+必须按实际日志的轮转时区与归档策略调整。应仅选彼此不重复的已归档日志文件；同一请求若在两个不同源文件各被记录，本工具按两个日志事件统计，未做业务关联去重。
+例如归档目录已按日期拆分时，可使用专用普通权限账号部署，在确认上日数据全部写完后运行：
+
+```sh
+report_day="$(TZ=Asia/Shanghai date -d yesterday +%F)"
+python3 /opt/loglens/loglens.py --config /opt/loglens/config.json --date "$report_day" --out "/var/lib/loglens/$report_day"
+```
+
+建议 Cron 使用绝对路径并将 stderr 记录到受保护目录。例如每日 01:30 启动包装脚本：
+`30 1 * * * /opt/loglens/run_daily.sh`。示例仅写文档，没有创建任何真实计划任务。
+
+## 上线之前须确认
+真实脱敏格式、字段定义、状态/消息匹配规则、日志轮转与重复策略、分析时区、异常标注集、存储容量及性能目标。须使用真实授权测试数据评估错误识别准确率以及 20GB/日 CPU、峰值内存和运行时；现有样例只用于可行性展示。不得承诺真实准确率。本工具不上传日志或联网，不修改原始日志，不自动重启、部署或操作生产环境。
+
+## 开发说明
+
+项目采用 AI 辅助开发；所有示例均为合成数据，不含真实客户信息。仅用于工程演示，未声称生产环境验收或商业交付。
